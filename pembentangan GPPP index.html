@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlix - Analisis Perbandingan Pendidikan</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --netflix-red: #E50914;
+            --netflix-black: #141414;
+            --netflix-dark: #050505;
+            --text-main: #FFFFFF;
+            --text-sub: #B3B3B3;
+            --card-bg: #181818;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--netflix-dark);
+            color: var(--text-main);
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        /* --- Navigation --- */
+        header {
+            position: fixed;
+            top: 0; width: 100%; padding: 20px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, transparent);
+            transition: var(--transition);
+        }
+
+        header.scrolled { background-color: var(--netflix-black); padding: 15px 50px; border-bottom: 1px solid #222; }
+
+        .logo {
+            color: var(--netflix-red);
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.5rem;
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+
+        nav ul { display: flex; list-style: none; gap: 25px; }
+        nav ul li a { color: var(--text-main); text-decoration: none; font-size: 0.9rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        nav ul li a:hover { color: var(--netflix-red); }
+
+        /* --- Hero --- */
+        .hero {
+            height: 85vh;
+            background: linear-gradient(to right, rgba(0,0,0,0.9) 30%, transparent), 
+                        url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=2000&auto=format&fit=crop') center/cover;
+            display: flex; flex-direction: column; justify-content: center; padding: 0 60px;
+        }
+
+        .hero-content h1 { font-family: 'Bebas Neue', cursive; font-size: clamp(4rem, 10vw, 7rem); line-height: 0.9; margin-bottom: 10px; }
+        .hero-content p { font-size: 1.4rem; max-width: 700px; color: var(--text-sub); margin-bottom: 30px; }
+
+        /* --- Sections Layout --- */
+        .section-container { padding: 60px; }
+        .row-title { font-family: 'Bebas Neue'; font-size: 2.2rem; color: var(--text-main); margin-bottom: 30px; border-left: 6px solid var(--netflix-red); padding-left: 20px; letter-spacing: 1px; }
+
+        /* --- Grid Cards --- */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; margin-bottom: 60px; }
+        .card { background: var(--card-bg); border-radius: 8px; overflow: hidden; cursor: pointer; transition: var(--transition); border: 1px solid #222; position: relative; }
+        .card:hover { transform: scale(1.03) translateY(-10px); border-color: var(--netflix-red); }
+        .card img { width: 100%; height: 200px; object-fit: cover; filter: grayscale(30%); transition: 0.5s; }
+        .card:hover img { filter: grayscale(0%); }
+        .card-body { padding: 25px; }
+        .card-category { color: var(--netflix-red); font-weight: bold; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 10px; display: block; }
+        .card-body h3 { font-size: 1.4rem; margin-bottom: 12px; font-family: 'Bebas Neue'; letter-spacing: 0.5px; }
+        .card-body p { color: var(--text-sub); font-size: 0.95rem; }
+
+        /* --- Comparison Table Section --- */
+        .comparison-wrapper { background: #111; padding: 50px; border-radius: 12px; border: 1px solid #333; margin-top: 40px; }
+        table { width: 100%; border-collapse: collapse; color: #fff; margin-top: 20px; }
+        th, td { padding: 20px; text-align: left; border-bottom: 1px solid #222; }
+        th { background: #1a1a1a; color: var(--netflix-red); font-family: 'Bebas Neue'; font-size: 1.5rem; }
+        td:first-child { font-weight: bold; color: var(--text-sub); width: 25%; }
+
+        /* --- Modal --- */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; overflow-y: auto; padding: 40px 20px; }
+        .modal-content { background: var(--netflix-black); width: 100%; max-width: 950px; margin: auto; border-radius: 12px; position: relative; box-shadow: 0 0 50px rgba(229, 9, 20, 0.15); animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        .close-modal { position: absolute; top: 20px; right: 30px; font-size: 3rem; color: #fff; cursor: pointer; z-index: 10; }
+        .modal-header-img { width: 100%; height: 400px; object-fit: cover; border-radius: 12px 12px 0 0; mask-image: linear-gradient(to bottom, black 80%, transparent); }
+        .modal-body { padding: 50px; }
+        .modal-body h1 { font-family: 'Bebas Neue'; font-size: 4rem; color: var(--netflix-red); margin-bottom: 10px; }
+        .modal-body h2 { color: #fff; margin: 30px 0 15px; border-bottom: 2px solid var(--netflix-red); display: inline-block; padding-bottom: 5px; font-size: 1.8rem; }
+        .modal-body p { margin-bottom: 20px; font-size: 1.1rem; color: #ccc; text-align: justify; }
+        .modal-body ul { margin-left: 20px; margin-bottom: 25px; color: #ccc; }
+        .modal-body ul li { margin-bottom: 10px; font-size: 1.1rem; }
+
+        footer { padding: 80px; text-align: center; border-top: 1px solid #222; color: var(--text-sub); }
+
+        @media (max-width: 768px) {
+            header { padding: 15px 20px; }
+            .section-container { padding: 30px 20px; }
+            .modal-body { padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="header">
+        <a href="#" class="logo">EDUFLIX</a>
+        <nav>
+            <ul>
+                <li><a href="#belanda">Belanda</a></li>
+                <li><a href="#malaysia">Malaysia</a></li>
+                <li><a href="#analisis">Analisis</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>DUA SISTEM,<br>SATU MATLAMAT</h1>
+            <p>Eksplorasi komprehensif perkembangan pendidikan Belanda dan Malaysia — dari tradisi sejarah ke arah inovasi masa depan yang inklusif.</p>
+        </div>
+    </section>
+
+    <!-- Bahagian 1: Belanda -->
+    <section class="section-container" id="belanda">
+        <div class="row-title">Eksplorasi Belanda: Progresif & Fleksibel</div>
+        <div class="grid">
+            <div class="card" onclick="openModal('nl_sejarah')">
+                <img src="https://images.unsplash.com/photo-1517483000871-1dbf64a6e1c6?w=800" alt="Sejarah Belanda">
+                <div class="card-body">
+                    <span class="card-category">Sejarah</span>
+                    <h3>Evolusi Nasional 1800</h3>
+                    <p>Peralihan penting daripada pendidikan tidak formal kepada struktur formal yang sistematik.</p>
+                </div>
+            </div>
+            <div class="card" onclick="openModal('nl_filosofi')">
+                <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800" alt="Filosofi">
+                <div class="card-body">
+                    <span class="card-category">Filosofi</span>
+                    <h3>Hubungan Kepercayaan</h3>
+                    <p>Bagaimana kepercayaan timbal balik antara guru dan murid menjadi teras kualiti akademik.</p>
+                </div>
+            </div>
+            <div class="card" onclick="openModal('nl_struktur')">
+                <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800" alt="Struktur">
+                <div class="card-body">
+                    <span class="card-category">Sistem</span>
+                    <h3>Penjurusan Awal (Tracking)</h3>
+                    <p>Mengenali aliran VMBO, HAVO, dan VWO yang bermula seawal usia 12 tahun.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bahagian 2: Malaysia -->
+    <section class="section-container" id="malaysia">
+        <div class="row-title">Eksplorasi Malaysia: Perpaduan & Struktur</div>
+        <div class="grid">
+            <div class="card" onclick="openModal('my_tradisi')">
+                <img src="https://images.unsplash.com/photo-1596422846543-75c6fc197f07?w=800" alt="Pondok">
+                <div class="card-body">
+                    <span class="card-category">Tradisi</span>
+                    <h3>Sistem Pondok & Madrasah</h3>
+                    <p>Asas pendidikan agama tradisional sebelum kehadiran pengaruh kolonial Barat.</p>
+                </div>
+            </div>
+            <div class="card" onclick="openModal('my_falsafah')">
+                <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800" alt="FPK">
+                <div class="card-body">
+                    <span class="card-category">Visi</span>
+                    <h3>Keseimbangan JERI</h3>
+                    <p>Falsafah Pendidikan Kebangsaan yang memfokuskan potensi holistik setiap individu.</p>
+                </div>
+            </div>
+            <div class="card" onclick="openModal('my_kini')">
+                <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800" alt="PBD">
+                <div class="card-body">
+                    <span class="card-category">Masa Depan</span>
+                    <h3>Transformasi PAK21</h3>
+                    <p>Peralihan ke arah Pembelajaran Abad Ke-21 dan Pentaksiran Bilik Darjah (PBD).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bahagian 3: Analisis -->
+    <section class="section-container" id="analisis">
+        <div class="row-title">Analisis Perbandingan</div>
+        
+        <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));">
+            <div class="card" onclick="openModal('persamaan')">
+                <div class="card-body">
+                    <span class="card-category">Analisis 1</span>
+                    <h3>4 Persamaan Utama</h3>
+                    <p>Terokai titik pertemuan antara dua negara dalam mengiktiraf pendidikan sebagai hak asasi dan pembangunan insan.</p>
+                </div>
+            </div>
+            <div class="card" onclick="openModal('perbezaan')">
+                <div class="card-body">
+                    <span class="card-category">Analisis 2</span>
+                    <h3>Jadual Perbezaan Strategik</h3>
+                    <p>Bandingkan aspek sejarah, struktur, autonomi, dan pendekatan pembelajaran secara telus.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="comparison-wrapper">
+            <h2 style="font-family: 'Bebas Neue'; font-size: 2rem; margin-bottom: 20px;">Sekilas Pandang</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Aspek</th>
+                        <th>Belanda</th>
+                        <th>Malaysia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Sejarah</td>
+                        <td>Liberal & Revolusi Industri</td>
+                        <td>Tradisi Pondok & Penjajahan British</td>
+                    </tr>
+                    <tr>
+                        <td>Struktur</td>
+                        <td>VMBO/HAVO/VWO Seawal 12 Tahun</td>
+                        <td>Umum Dahulu, Penjurusan di Menengah Atas</td>
+                    </tr>
+                    <tr>
+                        <td>Autonomi</td>
+                        <td>Sangat Tinggi (Kebebasan Memilih)</td>
+                        <td>Terpusat (Penyelarasan KPM)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Modal Layout -->
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div id="modalData"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>EDUFLIX: Siri Kajian Pendidikan Global © 2024</p>
+        <p style="font-size: 0.8rem; margin-top: 10px; color: #444;">Berdasarkan Arkib Pendidikan "Dari Tradisi ke Inovasi"</p>
+    </footer>
+
+    <script>
+        const contentData = {
+            nl_sejarah: {
+                title: "Asal-Usul Sistem Belanda",
+                img: "https://images.unsplash.com/photo-1517483000871-1dbf64a6e1c6?w=1200",
+                details: `
+                    <h2>Titik Permulaan (1800)</h2>
+                    <p>Sistem pendidikan nasional Belanda bermula secara rasmi sekitar tahun 1800. Ini merupakan peralihan daripada kaedah informal kepada sistem formal yang lebih sistematik untuk memenuhi tuntutan zaman industri.</p>
+                    <ul>
+                        <li><strong>Revolusi Industri:</strong> Menuntut tenaga kerja mahir, memacu kurikulum formal.</li>
+                        <li><strong>Kepelbagaian Sekolah:</strong> Sejak awal, Belanda memperkenalkan tiga jenis sekolah: Sekolah Negeri, Sekolah Khusus (Agama), dan Sekolah Umum-Khusus.</li>
+                    </ul>
+                `
+            },
+            nl_filosofi: {
+                title: "Filosofi: Kepercayaan & Individu",
+                img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200",
+                details: `
+                    <h2>Pembangunan Holistik</h2>
+                    <p>Berbeza dengan sistem tradisional, Belanda meletakkan kepercayaan penuh kepada guru dan murid sebagai rakan dalam pembelajaran.</p>
+                    <ul>
+                        <li><strong>Kepercayaan Timbal Balik:</strong> Membina persekitaran belajar yang tidak menekan.</li>
+                        <li><strong>Kemajuan Peribadi:</strong> Penilaian bukan hanya pada ujian nasional, tetapi pada perkembangan bakat individu.</li>
+                        <li><strong>Pemikiran Kritis:</strong> Kurikulum direka untuk merangsang rasa ingin tahu dan kreativiti.</li>
+                    </ul>
+                `
+            },
+            nl_struktur: {
+                title: "Sistem Penjurusan (Tracking)",
+                img: "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200",
+                details: `
+                    <h2>Laluan Mengikut Bakat</h2>
+                    <p>Di Belanda, murid ditentukan laluan pendidikan mereka selepas sekolah rendah (umur 12 tahun):</p>
+                    <ul>
+                        <li><strong>VMBO:</strong> Pendidikan vokasional untuk kemahiran praktikal (4 tahun).</li>
+                        <li><strong>HAVO:</strong> Pendidikan menengah umum untuk persediaan universiti sains gunaan (5 tahun).</li>
+                        <li><strong>VWO:</strong> Pendidikan akademik tinggi untuk universiti penyelidikan (6 tahun).</li>
+                    </ul>
+                `
+            },
+            my_tradisi: {
+                title: "Akar Tradisional Malaysia",
+                img: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?w=1200",
+                details: `
+                    <h2>Pondok & Madrasah</h2>
+                    <p>Sebelum sistem moden, pendidikan di Malaysia berteraskan agama dan nilai komuniti melalui sistem Pondok.</p>
+                    <ul>
+                        <li><strong>Zaman Penjajahan:</strong> British memperkenalkan sekolah vernakular yang mewujudkan pembahagian mengikut kaum.</li>
+                        <li><strong>Laporan Razak:</strong> Batu asas penyatuan sistem pendidikan kebangsaan selepas kemerdekaan.</li>
+                    </ul>
+                `
+            },
+            my_falsafah: {
+                title: "Falsafah Pendidikan Kebangsaan",
+                img: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200",
+                details: `
+                    <h2>Konsep JERI</h2>
+                    <p>Malaysia mempunyai visi yang jelas melalui Falsafah Pendidikan Kebangsaan untuk melahirkan rakyat yang seimbang dari segi:</p>
+                    <ul>
+                        <li><strong>Jasmani:</strong> Kesihatan dan kecergasan.</li>
+                        <li><strong>Emosi:</strong> Kestabilan jiwa dan perasaan.</li>
+                        <li><strong>Rohani:</strong> Kepercayaan kepada Tuhan dan nilai murni.</li>
+                        <li><strong>Intelek:</strong> Kemahiran berfikir dan berilmu.</li>
+                    </ul>
+                `
+            },
+            my_kini: {
+                title: "Transformasi Malaysia",
+                img: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200",
+                details: `
+                    <h2>Arah Baharu Pendidikan</h2>
+                    <p>Malaysia sedang giat beralih daripada orientasi peperiksaan kepada pembangunan holistik.</p>
+                    <ul>
+                        <li><strong>KBAT:</strong> Kemahiran Berfikir Aras Tinggi dalam semua subjek.</li>
+                        <li><strong>PAK21:</strong> Pembelajaran Abad Ke-21 yang aktif dan kolaboratif.</li>
+                        <li><strong>PBD:</strong> Pentaksiran Bilik Darjah yang lebih menyeluruh sepanjang sesi persekolahan.</li>
+                    </ul>
+                `
+            },
+            persamaan: {
+                title: "Bahagian 1: Persamaan",
+                img: "https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=1200",
+                details: `
+                    <h2>Titik Pertemuan</h2>
+                    <p>Walaupun berbeza budaya, kedua-dua negara berkongsi asas yang sama:</p>
+                    <ul>
+                        <li><strong>Hak Asasi:</strong> Pendidikan wajib peringkat rendah dan menengah untuk semua kanak-kanak.</li>
+                        <li><strong>Struktur Jelas:</strong> Mempunyai hierarki prasekolah hingga universiti yang teratur.</li>
+                        <li><strong>Pembangunan Insan:</strong> Matlamat untuk melahirkan graduan yang kompetitif di pasaran kerja.</li>
+                        <li><strong>Globalisasi:</strong> Integrasi teknologi dan kemahiran digital dalam bilik darjah.</li>
+                    </ul>
+                `
+            },
+            perbezaan: {
+                title: "Bahagian 2: Perbezaan Utama",
+                img: "https://images.unsplash.com/photo-1454165833767-027ffea7028c?w=1200",
+                details: `
+                    <h2>Analisis Kontras</h2>
+                    <p>Berikut adalah perbezaan ketara antara Belanda dan Malaysia:</p>
+                    <ul>
+                        <li><strong>Autonomi:</strong> Belanda mempunyai autonomi sangat tinggi (Seksyen 23 Perlembagaan), manakala Malaysia lebih terpusat di bawah KPM.</li>
+                        <li><strong>Sistem Penjurusan:</strong> Belanda memulakan penjurusan seawal 12 tahun mengikut potensi akademik, manakala Malaysia lebih bersifat umum di peringkat awal.</li>
+                        <li><strong>Bahasa:</strong> Belanda meluas dengan penggunaan Bahasa Inggeris di universiti, Malaysia mengekalkan Bahasa Melayu sebagai identiti kebangsaan.</li>
+                        <li><strong>Penilaian:</strong> Belanda lebih lama mengamalkan penilaian holistik berterusan.</li>
+                    </ul>
+                `
+            }
+        };
+
+        function openModal(key) {
+            const data = contentData[key];
+            document.getElementById('modalData').innerHTML = `
+                <img src="${data.img}" class="modal-header-img" onerror="this.src='https://via.placeholder.com/1200x400'">
+                <div class="modal-body">
+                    <h1>${data.title}</h1>
+                    ${data.details}
+                </div>
+            `;
+            document.getElementById('infoModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('infoModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        window.onclick = function(e) { if (e.target == document.getElementById('infoModal')) closeModal(); }
+
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            if (window.scrollY > 80) header.classList.add('scrolled');
+            else header.classList.remove('scrolled');
+        });
+    </script>
+</body>
+</html>
